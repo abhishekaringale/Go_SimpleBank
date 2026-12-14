@@ -1,0 +1,50 @@
+# GitHub Actions CI workflow: runs DB migrations and all Go unit tests on every push or PR.
+name: ci-test
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    # GitHub Actions Runner spins up these sidecar Docker containers automatically before `steps:` run.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: root
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: simple_bank # Auto-creates `simple_bank` on first boot (no `createdb` needed)
+        ports:
+          # Bridges runner host localhost:5432 to Postgres container port 5432
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U root -d simple_bank"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      # Checkout must run BEFORE setup-go so `go.mod` is on disk for `go-version-file`.
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install golang-migrate
+        run: go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@v4.20.1
+
+      - name: Run migrations
+        run: make migrateup
+
+      - name: Run unit tests
+        run: make test
+
