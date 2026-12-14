@@ -1,0 +1,13 @@
+# sqlc v2 configuration (version "1" is deprecated).
+version: "2"
+sql:
+  - engine: "postgresql"         # Target SQL dialect for syntax & type checking
+    schema: "db/migration"       # DDL migration files sqlc parses to learn table schemas & column types
+    queries: "db/query"          # Folder of annotated SQL queries converted into Go functions
+    gen:
+      go:
+        package: "db"            # Generated Go package name
+        out: "db/sqlc"           # Output directory (files here are auto-generated; DO NOT EDIT manually)
+        # Uses Go's standard database/sql by default (sql_package: "pgx/v5" is the modern driver option).
+        emit_json_tags: true     # Adds `json:"column_name"` struct tags for JSON API serialization
+        emit_empty_slices: true  # Returns []T{} (JSON []) instead of nil (JSON null) when :many returns 0 rows

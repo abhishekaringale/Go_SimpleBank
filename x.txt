@@ -1,0 +1,9 @@
+1. docker exec -it postgres16 psql -U root
+docker exec — Runs a command inside an already running container (postgres16).
+-it — Stands for interactive (-i) terminal (-t). Without -it, you wouldn't be able to type commands into Postgres.
+psql -U root — Starts the PostgreSQL command-line tool (psql) and logs in with -U (username) root.
+(Notice it doesn't ask for a password because Postgres containers trust local connections inside the container by default.)
+
+\q => quit
+
+2. 
