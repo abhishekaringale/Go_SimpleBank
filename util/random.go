@@ -1,10 +1,12 @@
 package util
 
 import (
+	// Modern Go (1.22+) math/rand/v2 auto-seeds securely at startup (replaces deprecated rand.Seed from Go <1.20).
 	"math/rand/v2"
 	"strings"
 )
 
+// Unexported (lowercase) constant: visible only inside package util; exported functions start with Uppercase.
 const alphabet = "abcdefghijklmnopqrstuvwxyz"
 
 // RandomInt generates a random integer between min and max (inclusive).
@@ -13,6 +15,7 @@ func RandomInt(min, max int64) int64 {
 }
 
 // RandomString generates a random string of length n.
+// Uses strings.Builder + WriteByte (O(1) amortized append) instead of `+` in a loop (which copies immutable strings).
 func RandomString(n int) string {
 	var sb strings.Builder
 	k := len(alphabet)

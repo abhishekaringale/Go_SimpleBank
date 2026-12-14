@@ -31,5 +31,9 @@ sqlc:
 test:
 	go test -v -cover ./...
 
+# Start the Gin HTTP API server locally (listens on 0.0.0.0:8080).
+server:
+	go run main.go
+
 # .PHONY tells `make` these targets are command names (not filenames), so they always run even if a matching file exists.
-.PHONY: postgres createdb dropdb migrateup migratedown sqlc test
+.PHONY: postgres createdb dropdb migrateup migratedown sqlc test server
